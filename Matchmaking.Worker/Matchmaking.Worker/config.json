@@ -1,0 +1,18 @@
+﻿{
+    "Server": {
+        "Ip": "0.0.0.0",
+        "Port": 5000
+    },
+    "Kafka": {
+        "BootstrapServers": "localhost:9092",
+        "RequestTopic": "matchmaking.request",
+        "CompleteTopic": "matchmaking.complete",
+        "GroupId": "matchmaking-service",
+        "AutoOffsetReset": "Earliest",
+        "EnableAutoCommit": true,
+        "AllowAutoCreateTopics": true,
+        "Acks": "All"
+    },
+    "PlayersPerMatch": 3,
+    "InboxCapacity": 0
+}
