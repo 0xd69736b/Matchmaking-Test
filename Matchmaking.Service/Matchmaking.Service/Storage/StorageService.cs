@@ -1,7 +1,7 @@
 ﻿
 namespace Matchmaking.Service
 {
-    class StorageService
+    internal class StorageService
     {
     }
 }

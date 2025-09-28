@@ -1,0 +1,23 @@
+﻿{
+    "Server": {
+        "Ip": "0.0.0.0",
+        "Port": 5000
+    },
+    "Kafka": {
+        "BootstrapServers": "localhost:9092",
+        "Topic": "match-search-requests",
+        "Acks": "All"
+    },
+    "KafkaConsumer": {
+        "GroupId": "matchmaking-service",
+        "Topic": "matchmaking.complete",
+        "AutoOffsetReset": "Earliest",
+        "EnableAutoCommit": true,
+        "AllowAutoCreateTopics": true
+    },
+    "Redis": {
+        "ConnectionString": "localhost:6379",
+        "Database": 0,
+        "KeyPrefix": "match"
+    }
+}
