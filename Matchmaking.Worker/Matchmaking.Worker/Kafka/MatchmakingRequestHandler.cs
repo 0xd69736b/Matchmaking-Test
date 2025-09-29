@@ -1,4 +1,5 @@
 ﻿using Confluent.Kafka;
+using Matchmaking.Worker.Communication;
 using Matchmaking.Worker.Data;
 using System.Text.Json;
 using System.Threading.Channels;
@@ -9,12 +10,12 @@ namespace Matchmaking.Worker.Kafka
     {
         public string Topic { get; } = string.Empty;
 
-        private readonly ChannelWriter<string> writer;
+        private readonly MatchmakingWorker worker;
 
-        public MatchmakingRequestHandler(string topic, ChannelWriter<string> writer)
+        public MatchmakingRequestHandler(string topic, MatchmakingWorker worker)
         {
             this.Topic = topic;
-            this.writer = writer;
+            this.worker = worker;
         }
 
         public async Task HandleAsync(ConsumeResult<Ignore, string> message, CancellationToken ct)
@@ -34,8 +35,7 @@ namespace Matchmaking.Worker.Kafka
 
             if (req is null || string.IsNullOrWhiteSpace(req.UserId)) return;
 
-            if (!writer.TryWrite(req.UserId))
-                await writer.WriteAsync(req.UserId, ct);
+            await worker.EnqueueUserAsync(req.UserId, ct);
         }
     }
 }

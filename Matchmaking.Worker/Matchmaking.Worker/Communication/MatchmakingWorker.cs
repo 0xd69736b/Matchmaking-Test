@@ -1,8 +1,8 @@
 ﻿using Confluent.Kafka;
 using Matchmaking.Worker.Data;
 using Matchmaking.Worker.Settings;
+using Matchmaking.Worker.Storage;
 using System.Text.Json;
-using System.Threading.Channels;
 
 namespace Matchmaking.Worker.Communication
 {
@@ -10,30 +10,13 @@ namespace Matchmaking.Worker.Communication
     {
         private readonly AppSettings appSettings;
         private readonly IProducer<Null, string> producer;
+        private readonly IStorage storage;
 
-        private readonly Channel<string> inbox;
-        private readonly Queue<string> pool = new();
-        private readonly HashSet<string> inPool = new();
-
-        public ChannelWriter<string> Writer => inbox.Writer;
-
-        public MatchmakingWorker(AppSettings appSettings, IProducer<Null, string> producer, int inboxCapacity)
+        public MatchmakingWorker(AppSettings appSettings, IProducer<Null, string> producer, IStorage storage)
         {
             this.appSettings = appSettings;
             this.producer = producer;
-
-            inbox = (inboxCapacity > 0)
-                ? Channel.CreateBounded<string>(new BoundedChannelOptions(inboxCapacity)
-                {
-                    FullMode = BoundedChannelFullMode.Wait,
-                    SingleReader = true,
-                    SingleWriter = false
-                })
-                : Channel.CreateUnbounded<string>(new UnboundedChannelOptions
-                {
-                    SingleReader = true,
-                    SingleWriter = false
-                });
+            this.storage = storage;            
         }
 
 
@@ -46,26 +29,15 @@ namespace Matchmaking.Worker.Communication
 
             try
             {
-                await foreach (var userId in inbox.Reader.ReadAllAsync(ct))
+                while (!ct.IsCancellationRequested)
                 {
-                    if (inPool.Add(userId))
-                    {
-                        pool.Enqueue(userId);
-                        Console.WriteLine($"[Worker] + Enqueued: {userId} (pool={pool.Count})");
-                    }
-                    else
-                    {
-                        Console.WriteLine($"[Worker] ~ Duplicate ignored: {userId}");
-                    }
 
-                    while (pool.Count >= playersPerMatch)
+                    while (true)
                     {
-                        List<string> users = new List<string>(playersPerMatch);
-                        for (int i = 0; i < playersPerMatch; i++)
+                        List<string> users = await storage.TryPopBatchAsync(playersPerMatch);
+                        if (users.Count == 0)
                         {
-                            string u = pool.Dequeue();
-                            inPool.Remove(u);
-                            users.Add(u);
+                            break;
                         }
 
                         string matchId = Guid.NewGuid().ToString();
@@ -75,6 +47,8 @@ namespace Matchmaking.Worker.Communication
                         producer.Produce(appSettings.KafkaSettings.CompleteTopic, new Message<Null, string> { Value = json });
                         Console.WriteLine($"[Worker] ✓ Match created: {matchId} -> [{string.Join(",", users)}]");
                     }
+
+                    await Task.Delay(50, ct);
                 }
             }
             catch (OperationCanceledException) { /* graceful */ }
@@ -82,6 +56,15 @@ namespace Matchmaking.Worker.Communication
             {
                 Console.WriteLine("[Worker] Matcher stopped.");
             }
+        }
+
+        public async Task EnqueueUserAsync(string userId, CancellationToken ct)
+        {
+            bool added = await storage.AddUserAsync(userId);
+            if (added)
+                Console.WriteLine($"[Worker] + Enqueued: {userId}");
+            else
+                Console.WriteLine($"[Worker] ~ Duplicate ignored: {userId}");
         }
     }
 }

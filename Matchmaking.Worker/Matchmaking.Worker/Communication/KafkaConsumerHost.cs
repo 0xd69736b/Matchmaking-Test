@@ -1,7 +1,6 @@
 ﻿using Confluent.Kafka;
 using Matchmaking.Worker.Kafka;
 using Matchmaking.Worker.Settings;
-using System.Threading.Channels;
 
 namespace Matchmaking.Worker.Communication
 {
@@ -18,11 +17,11 @@ namespace Matchmaking.Worker.Communication
         public bool IsRunning => loopTask is { IsCompleted: false };
         public Task? Task => loopTask;
 
-        public KafkaConsumerHost(KafkaSettings settings, KafkaHost kafkaHost, ChannelWriter<string> writer)
+        public KafkaConsumerHost(KafkaSettings settings, KafkaHost kafkaHost, MatchmakingWorker worker)
         {
             this.settings = settings;
             this.kafkaHost = kafkaHost;
-            topicHandler = new MatchmakingRequestHandler(settings.RequestTopic, writer);
+            topicHandler = new MatchmakingRequestHandler(settings.RequestTopic, worker);
         }
 
         public Task StartAsync(CancellationToken externalToken)

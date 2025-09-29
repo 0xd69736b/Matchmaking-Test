@@ -1,6 +1,9 @@
-﻿using Matchmaking.Worker.Communication;
+﻿using Matchmaking.Service.Communication;
+using Matchmaking.Service.Storage;
+using Matchmaking.Worker.Communication;
 using Matchmaking.Worker.Input;
 using Matchmaking.Worker.Settings;
+using Matchmaking.Worker.Storage;
 using System.Text.Json;
 
 
@@ -16,9 +19,11 @@ if (appSettings == null)
     return;
 }
 
-KafkaHost kafkaHost = new KafkaHost(appSettings.KafkaSettings);
-WorkerHost workerHost = new WorkerHost(appSettings, kafkaHost.Producer);
-KafkaConsumerHost kafkaConsumerHost = new KafkaConsumerHost(appSettings.KafkaSettings, kafkaHost, workerHost.Writer);
+using RedisHost redisHost = new RedisHost(appSettings.RedisSettings);
+IStorage storage = new RedisStorage(redisHost);
+using KafkaHost kafkaHost = new KafkaHost(appSettings.KafkaSettings);
+WorkerHost workerHost = new WorkerHost(appSettings, kafkaHost.Producer, storage);
+KafkaConsumerHost kafkaConsumerHost = new KafkaConsumerHost(appSettings.KafkaSettings, kafkaHost, workerHost.Worker);
 
 InputProcessor reader = new InputProcessor(cts, workerHost, kafkaConsumerHost);
 
@@ -28,4 +33,15 @@ Task consumerTask = kafkaConsumerHost.StartAsync(cts.Token);
 Task readTask = reader.StartReadingAsync();
 Task workerTask = workerHost.StartAsync(cts.Token);
 
-await Task.WhenAny(workerTask, readTask, consumerTask);
+try
+{
+    await Task.WhenAny(workerTask, readTask, consumerTask);
+}
+finally
+{
+    cts.Cancel();
+    kafkaConsumerHost.Stop();
+    workerHost.Stop();
+    await workerTask;
+    await consumerTask;
+}
