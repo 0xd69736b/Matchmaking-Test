@@ -18,9 +18,9 @@ namespace Matchmaking.Service.Communication
 
         public async Task HandleAsync(HttpListenerContext context)
         {
-            bool hasEndpoint = endpoints.TryGetValue(context.Request.Url!.AbsolutePath, out IEndpoint endpoint);
+            bool hasEndpoint = endpoints.TryGetValue(context.Request.Url!.AbsolutePath, out IEndpoint? endpoint);
 
-            if(!hasEndpoint || !endpoint.Method.Equals(context.Request.HttpMethod))
+            if(!hasEndpoint || !(endpoint!.Method.Equals(context.Request.HttpMethod)))
             {
                 context.Response.StatusCode = (int)HttpStatusCode.NotFound;
                 using var writer = new StreamWriter(context.Response.OutputStream);

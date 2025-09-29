@@ -18,7 +18,7 @@ namespace Matchmaking.Service.Storage
         public Task<MatchStorageData> GetMatchByUserAsync(string userId, CancellationToken ct = default)
         {
             if (!usersInMatch.Contains(userId))
-                return Task.FromResult<MatchStorageData>(new MatchStorageData(HasRecord: false, MatchResponseData: null));
+                return Task.FromResult<MatchStorageData>(new MatchStorageData(HasRecord: false, MatchInformationResponseData.Empty));
 
             MatchInformationResponseData response = new MatchInformationResponseData(matchId, new List<string>(usersInMatch));
 

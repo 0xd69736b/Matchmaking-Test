@@ -27,7 +27,7 @@ namespace Matchmaking.Service.Communication
         /// Create a Kafka consumer (Ignore key, string value).
         /// Subscribe to the topic yourself or use the returned consumer directly.
         /// </summary>
-        public IConsumer<Ignore, string> CreateConsumer(KafkaConsumerSettings cfg)
+        public IConsumer<Ignore, string> CreateConsumer(KafkaSettings cfg)
         {
             var consumerConfig = new ConsumerConfig
             {

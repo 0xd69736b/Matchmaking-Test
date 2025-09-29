@@ -26,7 +26,7 @@ namespace Matchmaking.Service.Storage
             var matchIdKey = $"{prefix}:user:{userId}";
             RedisValue matchId = await db.StringGetAsync(matchIdKey);
             if (matchId.IsNullOrEmpty)
-                return new MatchStorageData(false, null);
+                return new MatchStorageData(false, MatchInformationResponseData.Empty);
 
             // 2) Пытаемся достать полные данные матча (JSON)
             var dataKey = $"{prefix}:data:{matchId}";

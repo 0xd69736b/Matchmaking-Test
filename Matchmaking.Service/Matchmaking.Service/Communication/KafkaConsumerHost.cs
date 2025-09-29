@@ -9,7 +9,7 @@ namespace Matchmaking.Service.Communication
 {
     internal class KafkaConsumerHost
     {
-        private readonly KafkaConsumerSettings settings;
+        private readonly KafkaSettings settings;
         private readonly KafkaHost kafkaHost;
 
         private IConsumer<Ignore, string>? consumer;
@@ -21,7 +21,7 @@ namespace Matchmaking.Service.Communication
         public bool IsRunning => loopTask is { IsCompleted: false };
         public Task? Task => loopTask;
 
-        public KafkaConsumerHost(KafkaConsumerSettings settings, KafkaHost kafkaHost, RedisHost redisHost)
+        public KafkaConsumerHost(KafkaSettings settings, KafkaHost kafkaHost, RedisHost redisHost)
         {
             this.settings = settings;
             this.kafkaHost = kafkaHost;
@@ -40,9 +40,9 @@ namespace Matchmaking.Service.Communication
             var token = linkedCts.Token;
 
             consumer = kafkaHost.CreateConsumer(settings);
-            consumer.Subscribe(settings.Topic);
+            consumer.Subscribe(settings.CompleteTopic);
 
-            Console.WriteLine($"[KafkaConsumer] Start: group='{settings.GroupId}', topic='{settings.Topic}'");
+            Console.WriteLine($"[KafkaConsumer] Start: group='{settings.GroupId}', topic='{settings.CompleteTopic}'");
 
             loopTask = StartConsumeLoopAsync(token);
             return loopTask!;
@@ -67,7 +67,7 @@ namespace Matchmaking.Service.Communication
                 {
                     try
                     {
-                        var cr = consumer.Consume(token);
+                        ConsumeResult<Ignore, string> cr = consumer!.Consume(token);
                         await matchCompleteHandler.HandleAsync(cr, token);
                     }
                     catch (OperationCanceledException)

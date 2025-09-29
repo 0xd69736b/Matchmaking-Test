@@ -14,7 +14,7 @@ const string CFG_PATH = "config.json";
 
 CancellationTokenSource cts = new CancellationTokenSource();
 string cfgString = await File.ReadAllTextAsync(CFG_PATH);
-AppSettings appSettings = JsonSerializer.Deserialize<AppSettings>(cfgString);
+AppSettings? appSettings = JsonSerializer.Deserialize<AppSettings>(cfgString);
 if(appSettings == null)
 {
     Console.WriteLine("Config file is missing or in wrong format. Application will be closed now");
@@ -27,7 +27,7 @@ IStorage matchesStorage = new RedisStorage(redisHost.Db, redisHost.Prefix);
 
 KafkaHost kafkaHost = new KafkaHost(appSettings.KafkaSettings);
 HttpServerHost serverHost = new HttpServerHost(appSettings, kafkaHost.Producer, matchesStorage);
-KafkaConsumerHost kafkaConsumerHost = new KafkaConsumerHost(appSettings.KafkaConsumerSettings, kafkaHost, redisHost);
+KafkaConsumerHost kafkaConsumerHost = new KafkaConsumerHost(appSettings.KafkaSettings, kafkaHost, redisHost);
 
 InputProcessor reader = new InputProcessor(cts, serverHost.Listener, kafkaConsumerHost);
 

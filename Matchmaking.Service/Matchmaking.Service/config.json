@@ -5,15 +5,13 @@
     },
     "Kafka": {
         "BootstrapServers": "localhost:9092",
-        "Topic": "match-search-requests",
-        "Acks": "All"
-    },
-    "KafkaConsumer": {
+        "RequestTopic": "matchmaking.request",
+        "CompleteTopic": "matchmaking.complete",
         "GroupId": "matchmaking-service",
-        "Topic": "matchmaking.complete",
         "AutoOffsetReset": "Earliest",
         "EnableAutoCommit": true,
-        "AllowAutoCreateTopics": true
+        "AllowAutoCreateTopics": true,
+        "Acks": "All"
     },
     "Redis": {
         "ConnectionString": "localhost:6379",
