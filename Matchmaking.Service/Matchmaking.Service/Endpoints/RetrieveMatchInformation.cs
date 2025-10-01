@@ -30,12 +30,12 @@ namespace Matchmaking.Service.Endpoints
 
             try
             {
-                MatchInformationRequestData? request = JsonSerializer.Deserialize<MatchInformationRequestData>(body);
+                JsonSerializerOptions jsonOpts = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+                MatchInformationRequestData? request = JsonSerializer.Deserialize<MatchInformationRequestData>(body, jsonOpts);
 
                 if (request == null || string.IsNullOrWhiteSpace(request.UserId))
                 {
-                    context.Response.StatusCode = (int)HttpStatusCode.BadRequest;
-                    await WriteResponse(context.Response, "Missing required field 'userId'.");
+                    await WriteResponse(context.Response, (int)HttpStatusCode.BadRequest, "Missing required field 'userId'.");
                     return;
                 }
 
@@ -43,26 +43,22 @@ namespace Matchmaking.Service.Endpoints
 
                 if (!storageData.HasRecord)
                 {
-                    context.Response.StatusCode = (int)HttpStatusCode.NotFound;
-                    await WriteResponse(context.Response, "Match for such userId not found.");
+                    await WriteResponse(context.Response, (int)HttpStatusCode.NotFound, "Match for such userId not found.");
                     return;
                 }
 
-                context.Response.StatusCode = (int)HttpStatusCode.OK;
-                await WriteResponse(context.Response, "Match for such userId not found.");
-
-                await WriteResponse(context.Response, JsonSerializer.Serialize(storageData.MatchResponseData));
+                await WriteResponse(context.Response, (int)HttpStatusCode.OK, JsonSerializer.Serialize(storageData.MatchResponseData));
             }
             catch (Exception ex)
             {
-                context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
-                await WriteResponse(context.Response, $"Error: {ex.Message}");
+                await WriteResponse(context.Response, (int)HttpStatusCode.InternalServerError, $"Error: {ex.Message}");
             }
         }
 
-        private static async Task WriteResponse(HttpListenerResponse response, string text)
+        private static async Task WriteResponse(HttpListenerResponse response, int statusCode, string text)
         {
             var buffer = Encoding.UTF8.GetBytes(text);
+            response.StatusCode = statusCode;
             response.ContentLength64 = buffer.Length;
             response.ContentType = "application/json";
             await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);

@@ -22,7 +22,7 @@ namespace Matchmaking.Service.Communication
 
 
             handler = new RequestHandler();
-            handler.RegisterEndpoint(new MatchSearchRequest(settings.KafkaSettings.RequestTopic, settings.MinRequestPeriodMs, producer));
+            handler.RegisterEndpoint(new MatchSearchRequest(settings.KafkaSettings.ProduceTopic, settings.MinRequestPeriodMs, producer));
             handler.RegisterEndpoint(new RetrieveMatchInformation(matchesStorage));
 
             listener = new HttpRequestListener(settings, handler);
@@ -34,6 +34,7 @@ namespace Matchmaking.Service.Communication
 
         public async ValueTask DisposeAsync()
         {
+            await listener.DisposeAsync();
             await handler.DisposeAsync();
         }
 

@@ -17,8 +17,6 @@ namespace Matchmaking.Service.Endpoints.MatchRequest
         private readonly CancellationTokenSource cts = new();
         private readonly Task worker;
 
-        /// <param name="period">Интервал публикации (например, 100 мс)</param>
-        /// <param name="rejectOnOverflow">true = бросать исключение при переполнении; false = можно реализовать drop-oldest</param>
         public ThrottledMatchRequestQueue(
             IProducer<Null, string> producer,
             string topic,
@@ -33,7 +31,7 @@ namespace Matchmaking.Service.Endpoints.MatchRequest
         public Task PublishAsync(MatchSearchRequestData request, CancellationToken ct = default)
         {
             queue.Enqueue(request);
-            return Task.CompletedTask; // быстрый ответ эндпоинту
+            return Task.CompletedTask;
         }
 
         private async Task LoopAsync()
@@ -52,7 +50,6 @@ namespace Matchmaking.Service.Endpoints.MatchRequest
                         catch (OperationCanceledException) { /* shutdown */ }
                         catch (Exception ex)
                         {
-                            // логируем и продолжаем следующий тик
                             Console.WriteLine($"[Publisher] Produce error: {ex.Message}");
                         }
                     }

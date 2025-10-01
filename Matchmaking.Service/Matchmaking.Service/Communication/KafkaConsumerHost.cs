@@ -40,9 +40,9 @@ namespace Matchmaking.Service.Communication
             var token = linkedCts.Token;
 
             consumer = kafkaHost.CreateConsumer(settings);
-            consumer.Subscribe(settings.CompleteTopic);
+            consumer.Subscribe(settings.ConsumeTopic);
 
-            Console.WriteLine($"[KafkaConsumer] Start: group='{settings.GroupId}', topic='{settings.CompleteTopic}'");
+            Console.WriteLine($"[KafkaConsumer] Start: group='{settings.GroupId}', topic='{settings.ConsumeTopic}'");
 
             loopTask = StartConsumeLoopAsync(token);
             return loopTask!;

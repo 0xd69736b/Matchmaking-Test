@@ -3,9 +3,10 @@ namespace Matchmaking.Service.Settings
 {
     internal class RedisSettings
     {
-        public string Address = "localhost";
-        public int Port = 6379;
-        public int Database = 0;
-        public string KeyPrefix = "match";
+        public string Address = "";
+        public int Port = 0;
+        public string Parameters = "";
+        public int Database = -1;
+        public string KeyPrefix = "";
     }
 }

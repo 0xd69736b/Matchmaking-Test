@@ -6,53 +6,74 @@ using System.Threading.Tasks;
 
 namespace Matchmaking.Service.Communication
 {
-    internal class HttpRequestListener
+    internal class HttpRequestListener: IAsyncDisposable
     {
         private readonly HttpListener listener = new();
         private readonly RequestHandler handler;
         private readonly AppSettings settings;
-        private bool _isRunning;
 
         public HttpRequestListener(AppSettings settings, RequestHandler handler)
         {
             this.settings = settings;
             this.handler = handler;
 
-            string urlPrefix = $"http://{this.settings.ServerSettings.Ip}:{this.settings.ServerSettings.Port}/";
+            string host = (settings.ServerSettings.Ip is "0.0.0.0" or "*" or "+") ? "+" : settings.ServerSettings.Ip;
+            string urlPrefix = $"http://{host}:{this.settings.ServerSettings.Port}/";
+            listener.Prefixes.Clear();
             listener.Prefixes.Add(urlPrefix);
         }
 
         public async Task StartAsync(CancellationToken cancellationToken = default)
         {
-            if(_isRunning)
+            try
             {
+                listener.Start();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[HttpRequestListener] {ex}");
                 return;
             }
 
-            listener.Start();
-            _isRunning = true;
-
-            Console.WriteLine($"Server running at http://{settings.ServerSettings.Ip} : {settings.ServerSettings.Port}/");
+            Console.WriteLine($"Server running at http://{settings.ServerSettings.Ip}:{settings.ServerSettings.Port}/");
             Console.WriteLine("Listening...");
 
-            while (_isRunning && !cancellationToken.IsCancellationRequested)
+            while (!cancellationToken.IsCancellationRequested)
             {
                 try
                 {
-                    var context = await listener.GetContextAsync();
-                    _ = Task.Run(async () => await handler.HandleAsync(context), cancellationToken);
+                    HttpListenerContext ctx = await listener.GetContextAsync().ConfigureAwait(false);
+                    _ = Task.Run(() => handler.HandleAsync(ctx), CancellationToken.None);
                 }
                 catch (HttpListenerException)
+                { break; }
+                catch (ObjectDisposedException)
+                { break; }
+                catch (Exception ex)
                 {
-                    break; // listener stopped
+                    Console.WriteLine($"[HttpRequestListener] accept error: {ex.Message}");
+                    continue;
                 }
             }
         }
 
         public void Stop()
         {
-            _isRunning = false;
             listener.Stop();
+        }
+
+        public async ValueTask DisposeAsync()
+        {
+            Stop();
+            await Task.Yield();
+            try
+            {
+                listener.Close();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[HttpRequestListener] {ex.Message}");
+            }
         }
     }
 }

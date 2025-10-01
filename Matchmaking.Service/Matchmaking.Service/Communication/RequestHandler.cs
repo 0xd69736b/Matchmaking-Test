@@ -1,7 +1,10 @@
 ﻿using Matchmaking.Service.Endpoints;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Net;
+using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
 
 namespace Matchmaking.Service.Communication
@@ -18,18 +21,22 @@ namespace Matchmaking.Service.Communication
 
         public async Task HandleAsync(HttpListenerContext context)
         {
-            bool hasEndpoint = endpoints.TryGetValue(context.Request.Url!.AbsolutePath, out IEndpoint? endpoint);
-
-            if(!hasEndpoint || !(endpoint!.Method.Equals(context.Request.HttpMethod)))
+            try
             {
-                context.Response.StatusCode = (int)HttpStatusCode.NotFound;
-                using var writer = new StreamWriter(context.Response.OutputStream);
-                await writer.WriteAsync("Not Found");
-                context.Response.Close();
-                return;
-            }
+                bool hasEndpoint = endpoints.TryGetValue(context.Request.Url!.AbsolutePath, out IEndpoint? endpoint);
 
-            await endpoint.HandleAsync(context);
+                if (!hasEndpoint || !(endpoint!.Method.Equals(context.Request.HttpMethod, System.StringComparison.OrdinalIgnoreCase)))
+                {
+                    await WriteJson(context.Response, (int)HttpStatusCode.NotFound, "Not Found");
+                    return;
+                }
+
+                await endpoint.HandleAsync(context);
+            }
+            catch (Exception ex)
+            {
+                await WriteJson(context.Response, (int)HttpStatusCode.InternalServerError, ex.Message);
+            }
         }
 
         public async ValueTask DisposeAsync()
@@ -39,6 +46,16 @@ namespace Matchmaking.Service.Communication
                 await kvp.Value.DisposeAsync();
             }
             endpoints.Clear();
+        }
+
+        private async Task WriteJson(HttpListenerResponse res, int status, string text)
+        {
+            var bytes = Encoding.UTF8.GetBytes(text);
+            res.StatusCode = status;
+            res.ContentType = "application/json";
+            res.ContentLength64 = bytes.Length;
+            await res.OutputStream.WriteAsync(bytes, 0, bytes.Length);
+            res.OutputStream.Close();
         }
     }
 }

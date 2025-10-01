@@ -1,20 +1,22 @@
 ﻿{
-    "Server": {
-        "Ip": "0.0.0.0",
+    "ServerSettings": {
+        "Ip": "localhost",
         "Port": 5000
     },
-    "Kafka": {
-        "BootstrapServers": "localhost:9092",
-        "RequestTopic": "matchmaking.request",
-        "CompleteTopic": "matchmaking.complete",
+    "KafkaSettings": {
+        "BootstrapAddress": "localhost:9094",
+        "ProduceTopic": "matchmaking.request",
+        "ConsumeTopic": "matchmaking.complete",
         "GroupId": "matchmaking-service",
         "AutoOffsetReset": "Earliest",
         "EnableAutoCommit": true,
         "AllowAutoCreateTopics": true,
         "Acks": "All"
     },
-    "Redis": {
-        "ConnectionString": "localhost:6379",
+    "RedisSettings": {
+        "Address": "localhost",
+        "Port": 6379,
+        "Parameters": "password=redispass,abortConnect=false,connectRetry=3,connectTimeout=5000,syncTimeout=5000",
         "Database": 0,
         "KeyPrefix": "match"
     }

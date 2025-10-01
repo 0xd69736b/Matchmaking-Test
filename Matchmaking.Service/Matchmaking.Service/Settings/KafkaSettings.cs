@@ -3,8 +3,8 @@
     internal class KafkaSettings
     {
         public string BootstrapAddress = "";
-        public string RequestTopic = "";
-        public string CompleteTopic = "";
+        public string ProduceTopic = "";
+        public string ConsumeTopic = "";
         public string GroupId = "";
         public string AutoOffsetReset = "Earliest";
         public bool EnableAutoCommit = true;

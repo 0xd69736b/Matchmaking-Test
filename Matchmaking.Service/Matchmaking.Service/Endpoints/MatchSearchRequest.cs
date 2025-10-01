@@ -38,17 +38,15 @@ namespace Matchmaking.Service.Endpoints
 
             try
             {
-                MatchSearchRequestData? request = JsonSerializer.Deserialize<MatchSearchRequestData>(body);
+                JsonSerializerOptions jsonOpts = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+                MatchSearchRequestData? request = JsonSerializer.Deserialize<MatchSearchRequestData>(body, jsonOpts);
 
                 if (request == null || string.IsNullOrWhiteSpace(request.Query) || string.IsNullOrWhiteSpace(request.UserId))
                 {
-                    context.Response.StatusCode = (int)HttpStatusCode.BadRequest;
-                    await WriteResponse(context.Response, "Invalid request payload");
+                    await WriteResponse(context.Response, (int)HttpStatusCode.BadRequest, "Invalid request payload");
                     return;
                 }
                 await publisher.PublishAsync(request, CancellationToken.None);
-
-                context.Response.StatusCode = (int)HttpStatusCode.OK;
 
                 MatchSearchResponseData responseData = new MatchSearchResponseData
                 (
@@ -57,18 +55,18 @@ namespace Matchmaking.Service.Endpoints
                     Message: request
                 );
 
-                await WriteResponse(context.Response, JsonSerializer.Serialize(responseData));
+                await WriteResponse(context.Response, (int)HttpStatusCode.OK, JsonSerializer.Serialize(responseData));
             }
             catch (Exception ex)
             {
-                context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
-                await WriteResponse(context.Response, $"Error: {ex.Message}");
+                await WriteResponse(context.Response, (int)HttpStatusCode.InternalServerError, $"Error: {ex.Message}");
             }
         }
 
-        private static async Task WriteResponse(HttpListenerResponse response, string text)
+        private static async Task WriteResponse(HttpListenerResponse response, int statusCode, string text)
         {
             var buffer = Encoding.UTF8.GetBytes(text);
+            response.StatusCode = statusCode;
             response.ContentLength64 = buffer.Length;
             response.ContentType = "application/json";
             await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
