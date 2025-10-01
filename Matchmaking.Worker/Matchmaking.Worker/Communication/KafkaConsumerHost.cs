@@ -21,7 +21,7 @@ namespace Matchmaking.Worker.Communication
         {
             this.settings = settings;
             this.kafkaHost = kafkaHost;
-            topicHandler = new MatchmakingRequestHandler(settings.RequestTopic, worker);
+            topicHandler = new MatchmakingRequestHandler(settings.ConsumeTopic, worker);
         }
 
         public Task StartAsync(CancellationToken externalToken)
@@ -35,9 +35,9 @@ namespace Matchmaking.Worker.Communication
             var token = linkedCts.Token;
 
             consumer = kafkaHost.CreateConsumer(settings);
-            consumer.Subscribe(settings.RequestTopic);
+            consumer.Subscribe(settings.ConsumeTopic);
 
-            Console.WriteLine($"[KafkaConsumer] Start: group='{settings.GroupId}', topic='{settings.RequestTopic}'");
+            Console.WriteLine($"[KafkaConsumer] Start: group='{settings.GroupId}', topic='{settings.ConsumeTopic}'");
 
             loopTask = StartConsumeLoopAsync(token);
             return loopTask!;

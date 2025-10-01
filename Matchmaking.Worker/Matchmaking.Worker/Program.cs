@@ -11,7 +11,7 @@ const string CFG_PATH = "config.json";
 
 CancellationTokenSource cts = new CancellationTokenSource();
 string cfgString = await File.ReadAllTextAsync(CFG_PATH);
-AppSettings? appSettings = JsonSerializer.Deserialize<AppSettings>(cfgString);
+AppSettings? appSettings = JsonSerializer.Deserialize<AppSettings>(cfgString, new JsonSerializerOptions { IncludeFields = true});
 if (appSettings == null)
 {
     Console.WriteLine("Config file is missing or in wrong format. Application will be closed now");
@@ -30,7 +30,9 @@ InputProcessor reader = new InputProcessor(cts, workerHost, kafkaConsumerHost);
 Console.WriteLine("Type something (type 'exit' to quit):");
 
 Task consumerTask = kafkaConsumerHost.StartAsync(cts.Token);
-Task readTask = reader.StartReadingAsync();
+
+Task readTask = Console.IsInputRedirected ? Task.Delay(Timeout.InfiniteTimeSpan, cts.Token) : reader.StartReadingAsync();
+
 Task workerTask = workerHost.StartAsync(cts.Token);
 
 try

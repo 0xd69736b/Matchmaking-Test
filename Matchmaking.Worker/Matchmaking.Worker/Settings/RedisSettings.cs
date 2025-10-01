@@ -5,6 +5,7 @@ namespace Matchmaking.Service.Settings
     {
         public string Address = "localhost";
         public int Port = 6379;
+        public string Parameters = "";
         public int Database = 0;
         public string KeyPrefix = "match";
     }

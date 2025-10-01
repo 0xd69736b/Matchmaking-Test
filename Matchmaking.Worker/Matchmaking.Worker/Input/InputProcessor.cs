@@ -20,17 +20,35 @@ namespace Matchmaking.Worker.Input
             };
         }
 
-        public async Task StartReadingAsync()
+        public Task StartReadingAsync()
         {
+            return Task.Run(ReaderTask, cts.Token);
+
+        }
+
+        private async Task ReaderTask()
+        {
+            string? line;
             while (!cts.Token.IsCancellationRequested)
             {
-                string? line = await Console.In.ReadLineAsync();
-                if (line == null)
+                try
+                {
+                    line = Console.ReadLine();
+                }
+                catch (Exception)
+                {
+                    await Task.Delay(300, cts.Token);
                     continue;
+                }
+
+                if (line is null)
+                {
+                    await Task.Delay(300, cts.Token);
+                    continue;
+                }
 
                 await ProcessCommand(line.Trim());
             }
-
         }
 
         public void Stop() => cts.Cancel();

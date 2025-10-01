@@ -22,6 +22,8 @@ namespace Matchmaking.Worker.Communication
 
         public Task StartAsync(CancellationToken externalToken)
         {
+            Console.WriteLine($"[WorkerHost] start async");
+
             if (IsRunning) return _loopTask!;
             _linkedCts = CancellationTokenSource.CreateLinkedTokenSource(externalToken);
             var token = _linkedCts.Token;

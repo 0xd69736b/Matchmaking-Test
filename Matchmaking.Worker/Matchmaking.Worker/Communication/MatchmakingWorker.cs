@@ -22,7 +22,7 @@ namespace Matchmaking.Worker.Communication
 
         public async Task RunAsync(CancellationToken ct)
         {
-            Console.WriteLine($"[Worker] PlayersPerMatch={appSettings.PlayersPerMatch}; producing '{appSettings.KafkaSettings.CompleteTopic}'");
+            Console.WriteLine($"[Worker] PlayersPerMatch={appSettings.PlayersPerMatch}; producing '{appSettings.KafkaSettings.ProduceTopic}'");
 
             int playersPerMatch = appSettings.PlayersPerMatch;
 
@@ -44,8 +44,8 @@ namespace Matchmaking.Worker.Communication
                         MatchmakingCompleteData evt = new MatchmakingCompleteData(matchId, users);
                         string json = JsonSerializer.Serialize(evt);
 
-                        producer.Produce(appSettings.KafkaSettings.CompleteTopic, new Message<Null, string> { Value = json });
-                        Console.WriteLine($"[Worker] ✓ Match created: {matchId} -> [{string.Join(",", users)}]");
+                        producer.Produce(appSettings.KafkaSettings.ProduceTopic, new Message<Null, string> { Value = json });
+                        Console.WriteLine($"[Worker] Match created: {matchId} -> [{string.Join(",", users)}]");
                     }
 
                     await Task.Delay(50, ct);

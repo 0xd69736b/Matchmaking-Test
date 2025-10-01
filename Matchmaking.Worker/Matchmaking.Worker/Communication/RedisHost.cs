@@ -13,7 +13,7 @@ namespace Matchmaking.Service.Communication
 
         public RedisHost(RedisSettings settings)
         {
-            string connectionAddress = $"{settings.Address}:{settings.Port}";
+            string connectionAddress = $"{settings.Address}:{settings.Port},{settings.Parameters}";
             _mux = ConnectionMultiplexer.Connect(connectionAddress);
             Db = _mux.GetDatabase(settings.Database);
             Prefix = settings.KeyPrefix;
