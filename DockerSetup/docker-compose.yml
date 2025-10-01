@@ -1,0 +1,113 @@
+
+services:
+  redis:
+    image: redis:8.2
+    container_name: redis
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD}"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [matchnet]
+
+  kafka-init:
+    image: bitnamilegacy/kafka:3.7
+    container_name: kafka-init
+    depends_on:
+      kafka:
+        condition: service_healthy
+    networks: [matchnet]
+    restart: "no"
+    environment:
+      KAFKA_BROKER: "kafka:9092"
+      TOPICS: "matchmaking.request matchmaking.complete"
+      PARTITIONS: "3"
+      REPLICATION: "1"
+    volumes:
+      - ./kafka-init.sh:/init/kafka-init.sh:ro
+    entrypoint: ["/bin/bash","-lc","/init/kafka-init.sh"]
+
+  kafka:
+    image: bitnamilegacy/kafka:3.7
+    container_name: kafka
+    environment:
+    - KAFKA_ENABLE_KRAFT=yes
+    - KAFKA_CFG_NODE_ID=1
+    - KAFKA_CFG_PROCESS_ROLES=controller,broker
+    # 3 listeners: internal, external, and controller
+    - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092,PLAINTEXT_HOST://:9094,CONTROLLER://:9093
+    - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:9094
+    - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT,CONTROLLER:PLAINTEXT
+    - KAFKA_CFG_CONTROLLER_LISTENER_NAMES=CONTROLLER
+    - KAFKA_CFG_CONTROLLER_QUORUM_VOTERS=1@kafka:9093
+    - KAFKA_CFG_INTER_BROKER_LISTENER_NAME=PLAINTEXT
+    - KAFKA_CFG_AUTO_CREATE_TOPICS_ENABLE=true
+    ports:
+      - "${KAFKA_BROKER_PORT}:9092"
+      - "9094:9094"
+    volumes:
+      - kafkadata:/bitnami/kafka
+    healthcheck:
+      test: ["CMD-SHELL", "kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    networks: [matchnet]
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  service:
+    build:
+      context: ./service
+      dockerfile: Dockerfile
+    container_name: matchmaking-service
+    networks: [matchnet]
+    depends_on:
+      kafka: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      kafka-init: { condition: service_completed_successfully }
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./service/config.json:/app/config.json:ro
+
+  worker1:
+    build:
+      context: ./worker
+      dockerfile: Dockerfile
+    container_name: matchmaking-worker-1
+    networks: [matchnet]
+    depends_on:
+      kafka: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      kafka-init: { condition: service_completed_successfully }
+    volumes:
+      - ./worker/config.json:/app/config.json:ro
+
+  worker2:
+    build:
+      context: ./worker
+      dockerfile: Dockerfile
+    container_name: matchmaking-worker-2
+    networks: [matchnet]
+    depends_on:
+      kafka: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      kafka-init: { condition: service_completed_successfully }
+    volumes:
+     - ./worker/config.json:/app/config.json:ro
+ 
+
+networks:
+  matchnet:
+
+volumes:
+  redisdata:
+  kafkadata:
+

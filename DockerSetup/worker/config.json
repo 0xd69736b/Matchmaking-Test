@@ -1,0 +1,20 @@
+﻿{
+    "PlayersPerMatch": 3,
+    "KafkaSettings": {
+        "BootstrapAddress": "kafka:9092",
+        "ProduceTopic": "matchmaking.complete",
+        "ConsumeTopic": "matchmaking.request",
+        "GroupId": "matchmaking-worker",
+        "AutoOffsetReset": "Earliest",
+        "EnableAutoCommit": true,
+        "AllowAutoCreateTopics": true,
+        "Acks": "All"
+    },
+    "RedisSettings": {
+        "Address": "redis",
+        "Port": 6379,
+        "Parameters": "password=redispass,abortConnect=false,connectRetry=3,connectTimeout=5000,syncTimeout=5000",
+        "Database": 0,
+        "KeyPrefix": "match"
+    }
+}
