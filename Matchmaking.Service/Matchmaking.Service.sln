@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36414.22 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Matchmaking.Service", "Matchmaking.Service\Matchmaking.Service.csproj", "{D1D1570C-9007-4780-9B6E-0D7EE6650589}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{D1D1570C-9007-4780-9B6E-0D7EE6650589}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D1D1570C-9007-4780-9B6E-0D7EE6650589}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D1D1570C-9007-4780-9B6E-0D7EE6650589}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D1D1570C-9007-4780-9B6E-0D7EE6650589}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {32243363-5C69-4578-9A24-A572E572986D}
+	EndGlobalSection
+EndGlobal

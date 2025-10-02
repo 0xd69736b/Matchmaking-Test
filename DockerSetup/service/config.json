@@ -1,0 +1,23 @@
+﻿{
+    "ServerSettings": {
+        "Ip": "0.0.0.0",
+        "Port": 5000
+    },
+    "KafkaSettings": {
+        "BootstrapAddress": "kafka:9092",
+        "ProduceTopic": "matchmaking.request",
+        "ConsumeTopic": "matchmaking.complete",
+        "GroupId": "matchmaking-service",
+        "AutoOffsetReset": "Earliest",
+        "EnableAutoCommit": true,
+        "AllowAutoCreateTopics": true,
+        "Acks": "All"
+    },
+    "RedisSettings": {
+        "Address": "redis",
+        "Port": 6379,
+        "Parameters": "password=redispass,abortConnect=false,connectRetry=3,connectTimeout=5000,syncTimeout=5000",
+        "Database": 0,
+        "KeyPrefix": "match"
+    }
+}
